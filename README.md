@@ -1,7 +1,10 @@
 # orchj - Java Agent Orchestrator Language
 
-- Descripción: 
-
+- Descripción: OrchJ es un lenguaje de dominio específico (DSL) diseñado para coordinar y dirigir flujos de trabajo
+  entre múltiples agentes de Inteligencia Artificial.
+- Etimología: El nombre surge de la combinación de "Orchestrator" (o su equivalente en español, Orquestador) y la
+  letra "J", en clara referencia a su desarrollo sobre el ecosistema de herramientas de compilación de Java (como JFlex
+  y CUP).
 - Objetivo: Coordinar el trabajo entre distintos agentes de Inteligencia Artificial.
     - Contamos con agentes que tienen roles específicos.
     - Los agentes ejecutan tareas (prompts) y se pueden conectar en un flujo de trabajo.
