@@ -1,0 +1,4 @@
+agente Programador {
+    rol: "Dev"
+
+tarea EscribirCodigo(Programador, "Crear app")

@@ -1,0 +1,40 @@
+agente Analista {
+    rol: "Analista de Logs"
+}
+agente Dev {
+    rol: "Backend Dev"
+}
+agente Notificador {
+    rol: "Sistema"
+}
+
+tarea LeerLog {
+    responsable: Analista
+    prompt: "Revisa si hay errores"
+}
+tarea FixBug {
+    responsable: Dev
+    prompt: "Corrige el error"
+}
+tarea Aprobar {
+    responsable: Analista
+    prompt: "Aprobar sistema"
+}
+tarea ReportarFix {
+    responsable: Notificador
+    prompt: "El bug fue corregido: " + FixBug
+}
+tarea ReportarAprobacion {
+    responsable: Notificador
+    prompt: "El sistema fue aprobado: " + Aprobar
+}
+ 
+flujo Resolucion {
+    LeerLog
+    
+    si (LeerLog.tiene_errores) {
+        LeerLog -> FixBug -> ReportarFix
+    } sino {
+        LeerLog -> Aprobar -> ReportarAprobacion
+    }
+}

@@ -1,0 +1,8 @@
+agente Programador {
+    rol: "Desarrollador"
+}
+
+tarea HacerTests {
+    responsable: QA
+    prompt: "Escribe tests unitarios"
+}

@@ -1,0 +1,134 @@
+package unahur.orchj.parser;
+import java_cup.runtime.*;
+import unahur.orchj.ast.*;
+
+parser code {:
+    public void syntax_error(Symbol s) {
+        throw new SemanticException("Syntax error at line " + (s.left + 1) + " column " + (s.right + 1) + ". Unexpected token: " + (s.value != null ? s.value : s.sym));
+    }
+    public void unrecovered_syntax_error(Symbol s) throws java.lang.Exception {
+        throw new SemanticException("Fatal syntax error at line " + (s.left + 1) + " column " + (s.right + 1) + ".");
+    }
+:}
+
+/* Terminales */
+terminal AGENTE, TAREA, FLUJO, SI, SINO, RESPONSABLE, PROMPT, MODELO, ROL;
+terminal FLECHA, LLAVE_I, LLAVE_D, PAR_I, PAR_D, PUNTO, DOS_PUNTOS, MAS;
+terminal String ID, CADENA;
+
+/* No terminales */
+non terminal program, declarations, decl;
+non terminal agent_decl, task_decl, flow_decl;
+non terminal agent_props_opt, agent_props, agent_prop;
+non terminal String task_owner_prop, task_prompt_prop;
+non terminal String prompt_expr;
+non terminal FlowNode flow_sequence, flow_element, flow_block, flow_sequence_opt;
+non terminal IfElseNode if_stmt;
+non terminal String condition;
+
+start with program;
+
+program ::= declarations
+          {: 
+             SemanticValidator.validate();
+          :}
+          ;
+
+declarations ::= declarations decl
+               | decl
+               ;
+
+decl ::= agent_decl
+       | task_decl
+       | flow_decl
+       ;
+
+/* Agentes */
+agent_decl ::= AGENTE ID:name LLAVE_I agent_props_opt LLAVE_D
+             {: SemanticValidator.registerAgent(name, "rol_default"); :}
+             ;
+
+agent_props_opt ::= agent_props
+                  | /* Lambda */
+                  ;
+
+agent_props ::= agent_props agent_prop
+              | agent_prop
+              ;
+
+agent_prop ::= ROL DOS_PUNTOS CADENA:rol
+             | MODELO DOS_PUNTOS CADENA:modelo
+             ;
+
+/* Tareas */
+task_decl ::= TAREA ID:name LLAVE_I task_owner_prop:owner task_prompt_prop:pr LLAVE_D
+            {: SemanticValidator.registerTask(name, owner, pr); :}
+            | TAREA ID:name LLAVE_I task_prompt_prop:pr task_owner_prop:owner LLAVE_D
+            {: SemanticValidator.registerTask(name, owner, pr); :}
+            ;
+
+task_owner_prop ::= RESPONSABLE DOS_PUNTOS ID:owner {: RESULT = owner; :} ;
+task_prompt_prop ::= PROMPT DOS_PUNTOS prompt_expr:pr {: RESULT = pr; :} ;
+
+prompt_expr ::= CADENA:cad MAS ID:id
+              {: RESULT = cad + id; :}
+              | CADENA:cad
+              {: RESULT = cad; :}
+              | ID:id
+              {: RESULT = id; :}
+              ;
+
+/* Flujos */
+flow_decl ::= FLUJO ID:name LLAVE_I flow_sequence_opt:root LLAVE_D
+            {: SemanticValidator.registerFlow(name, new Flow(name, root)); :}
+            ;
+
+flow_sequence_opt ::= flow_sequence:seq {: RESULT = seq; :}
+                    | /* Lambda */ {: RESULT = null; :}
+                    ;
+
+flow_sequence ::= flow_sequence:seq FLECHA flow_element:elem
+                {: 
+                   seq.setNextLast(elem);
+                   RESULT = seq;
+                :}
+                | flow_sequence:seq flow_element:elem
+                {:
+                   seq.setNextLast(elem);
+                   RESULT = seq;
+                :}
+                | flow_element:elem
+                {: RESULT = elem; :}
+                ;
+
+flow_element ::= ID:name
+               {: RESULT = new TaskNode(name); :}
+               | if_stmt:si_inst
+               {: RESULT = si_inst; :}
+               ;
+
+if_stmt ::= SI PAR_I condition:cond PAR_D flow_block:b1 SINO flow_block:b2
+          {:
+             String[] parts = cond.split("\\.");
+             String taskCond = parts[0];
+             String propCond = parts.length > 1 ? parts[1] : "";
+             RESULT = new IfElseNode(taskCond, propCond, b1, b2);
+          :}
+          | SI PAR_I condition:cond PAR_D flow_block:b1
+          {:
+             String[] parts = cond.split("\\.");
+             String taskCond = parts[0];
+             String propCond = parts.length > 1 ? parts[1] : "";
+             RESULT = new IfElseNode(taskCond, propCond, b1, null);
+          :}
+          ;
+
+flow_block ::= LLAVE_I flow_sequence_opt:sec LLAVE_D
+             {: RESULT = sec; :}
+             ;
+
+condition ::= ID:task PUNTO ID:prop
+            {: RESULT = task + "." + prop; :}
+            | ID:task
+            {: RESULT = task; :}
+            ;

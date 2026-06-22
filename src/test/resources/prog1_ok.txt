@@ -1,0 +1,26 @@
+agente Programador {
+    rol: "Desarrollador"
+}
+agente Revisor {
+    rol: "Analista QA"
+}
+agente Consola {
+    rol: "Sistema"
+}
+
+tarea EscribirCodigo {
+    responsable: Programador
+    prompt: "Crea una calculadora"
+}
+tarea RevisarCodigo {
+    responsable: Revisor
+    prompt: "Verifica la seguridad del código"
+}
+tarea MostrarResultado {
+    responsable: Consola
+    prompt: RevisarCodigo
+}
+
+flujo Principal {
+    EscribirCodigo -> RevisarCodigo -> MostrarResultado
+}
