@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 import Editor, { useMonaco } from '@monaco-editor/react'
 import axios from 'axios'
-import { Play, Terminal, CheckCircle2, XCircle, Code2 } from 'lucide-react'
+import { Play, Terminal, CheckCircle2, XCircle, Code2, Bot } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 function App() {
-  const [code, setCode] = useState<string>('tarea T1 = agente A1 ejectua "Hacer algo";\n\nflujo principal {\n  T1;\n}')
-  const [output, setOutput] = useState<{ type: 'success' | 'error' | 'idle', message: string }>({ type: 'idle', message: 'Ready to compile. Press Compile or hit Cmd+Enter.' })
+  const [code, setCode] = useState<string>('agente Programador {\n  rol: "Desarrollador Java Senior"\n}\n\ntarea EscribirCodigo {\n  responsable: Programador\n  prompt: "Escribe un "Hola Mundo" en Java"\n}\n\nflujo principal {\n  EscribirCodigo\n}')
+  const [output, setOutput] = useState<{ type: 'success' | 'error' | 'idle', message: string, logs?: string[] }>({ type: 'idle', message: 'Ready to compile. Press Run or hit Cmd+Enter.' })
   const [isCompiling, setIsCompiling] = useState(false)
   const monaco = useMonaco()
   const editorRef = useRef<any>(null)
@@ -17,20 +17,22 @@ function App() {
 
   const compileCode = async (currentCode: string = code, isAuto: boolean = false) => {
     if (!isAuto) setIsCompiling(true)
-    if (!isAuto) setOutput({ type: 'idle', message: 'Compiling...' })
+    if (!isAuto) setOutput({ type: 'idle', message: 'Running LLM Engine (This may take a while)...' })
     
     try {
-      const response = await axios.post('http://localhost:8080/api/compile', { code: currentCode })
+      const response = await axios.post('http://localhost:8080/api/compile', { code: currentCode, isAuto })
       
       if (monaco && editorRef.current) {
         monaco.editor.setModelMarkers(editorRef.current.getModel(), 'orchj', [])
       }
 
       if (response.data.success) {
-        setOutput({ type: 'success', message: response.data.message })
+        if (!isAuto) {
+          setOutput({ type: 'success', message: response.data.message, logs: response.data.logs })
+        }
       } else {
         const errorMsg = response.data.error
-        setOutput({ type: 'error', message: errorMsg })
+        if (!isAuto) setOutput({ type: 'error', message: errorMsg })
         
         // Parse error coordinates (e.g. "Syntax error at line 5 column 10")
         if (monaco && editorRef.current) {
@@ -53,13 +55,13 @@ function App() {
         }
       }
     } catch (error: any) {
-      if (!isAuto) setOutput({ type: 'error', message: 'Network error: Make sure the Java backend is running on port 8080.' })
+      if (!isAuto) setOutput({ type: 'error', message: 'Network error: Make sure the Java backend is running on port 8080 and Docker Ollama is up.' })
     } finally {
       if (!isAuto) setIsCompiling(false)
     }
   }
 
-  // Debounced auto-compile
+  // Debounced auto-compile (only for syntax checking)
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       compileCode(code, true)
@@ -96,8 +98,8 @@ function App() {
           disabled={isCompiling}
           className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition-all"
         >
-          <Play className="w-4 h-4 mr-2" />
-          {isCompiling ? 'Compiling...' : 'Compile'}
+          {isCompiling ? <Bot className="w-4 h-4 mr-2 animate-bounce" /> : <Play className="w-4 h-4 mr-2" />}
+          {isCompiling ? 'Running Agents...' : 'Run'}
         </Button>
       </header>
 
@@ -126,10 +128,15 @@ function App() {
         </div>
 
         {/* Console / Terminal Panel */}
-        <div className="h-64 border-t border-slate-800 bg-[#0d1117] flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.3)] z-10">
-          <div className="flex items-center gap-2 px-4 py-2 border-b border-slate-800/50 bg-[#161b22]">
-            <Terminal className="w-4 h-4 text-slate-400" />
-            <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">Console Output</span>
+        <div className="h-80 border-t border-slate-800 bg-[#0d1117] flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.3)] z-10">
+          <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800/50 bg-[#161b22]">
+            <div className="flex items-center gap-2">
+              <Terminal className="w-4 h-4 text-slate-400" />
+              <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">Execution Output</span>
+            </div>
+            {isCompiling && (
+               <span className="text-xs text-indigo-400 animate-pulse">Consultando LLM Local...</span>
+            )}
           </div>
           <div className="flex-1 p-4 overflow-y-auto font-mono text-sm">
             {output.type === 'idle' && (
@@ -139,12 +146,24 @@ function App() {
               </p>
             )}
             {output.type === 'success' && (
-              <div className="flex items-start gap-3 text-emerald-400 bg-emerald-500/10 p-3 rounded-md border border-emerald-500/20">
-                <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-medium">BUILD SUCCESS</p>
-                  <p className="opacity-80 mt-1">{output.message}</p>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-start gap-3 text-emerald-400 bg-emerald-500/10 p-3 rounded-md border border-emerald-500/20">
+                  <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium">BUILD SUCCESS</p>
+                    <p className="opacity-80 mt-1">{output.message}</p>
+                  </div>
                 </div>
+                {/* Agent Logs */}
+                {output.logs && output.logs.length > 0 && (
+                  <div className="mt-2 bg-[#090c10] border border-slate-800 rounded-md p-4 space-y-3">
+                    {output.logs.map((log, idx) => (
+                       <div key={idx} className={`whitespace-pre-wrap ${log.startsWith('[AGENTE') ? 'text-indigo-300 font-semibold' : log.startsWith('<') ? 'text-slate-300 pl-4 border-l-2 border-slate-700' : 'text-slate-500'}`}>
+                         {log}
+                       </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
             {output.type === 'error' && (

@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:0.30.10
+    container_name: orchj-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    # Inicia el servidor, espera a que esté listo y descarga el modelo liviano
+    entrypoint: >
+      bash -c "ollama serve & sleep 3 && ollama pull llama3.2:1b && wait"
+
+volumes:
+  ollama_data:

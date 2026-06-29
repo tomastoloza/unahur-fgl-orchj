@@ -20,6 +20,18 @@ public class SemanticValidator {
         flows.clear();
     }
 
+    public static Map<String, String> getAgents() {
+        return agents;
+    }
+
+    public static Map<String, Task> getTasks() {
+        return tasks;
+    }
+
+    public static Map<String, Flow> getFlows() {
+        return flows;
+    }
+
     public static void registerAgent(String name, String role) {
         agents.put(name, role);
     }
