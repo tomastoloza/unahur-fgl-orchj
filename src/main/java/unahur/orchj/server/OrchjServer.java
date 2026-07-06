@@ -35,7 +35,7 @@ public class OrchjServer {
         before((request, response) -> response.header("Access-Control-Allow-Origin", "*"));
 
         Gson gson = new Gson();
-        LLMClient llmClient = new OllamaClient("llama3.2:1b"); // Usa modelo local por defecto
+        LLMClient llmClient = new OllamaClient("qwen2.5:1.5b"); // Usa modelo local por defecto
 
         post("/api/compile", (req, res) -> {
             res.type("application/json");

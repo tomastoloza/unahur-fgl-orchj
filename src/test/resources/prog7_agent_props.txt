@@ -1,0 +1,6 @@
+agente Programador {
+    rol: "Desarrollador"
+    modelo: "qwen2.5:1.5b"
+}
+tarea EscribirCodigo { responsable: Programador prompt: "Crea calculadora" }
+flujo Principal { EscribirCodigo }

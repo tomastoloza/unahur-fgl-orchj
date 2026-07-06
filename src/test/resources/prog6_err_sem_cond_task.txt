@@ -1,0 +1,8 @@
+agente Analista { rol: "Analista" }
+tarea LeerLog { responsable: Analista prompt: "Revisa logs" }
+flujo Resolucion {
+    LeerLog
+    si (TareaInexistente.tiene_errores) {
+        LeerLog
+    }
+}

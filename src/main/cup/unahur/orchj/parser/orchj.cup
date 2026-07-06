@@ -19,10 +19,10 @@ terminal String ID, CADENA;
 /* No terminales */
 non terminal program, declarations, decl;
 non terminal agent_decl, task_decl, flow_decl;
-non terminal agent_props_opt, agent_props, agent_prop;
+non terminal agent_props, agent_prop;
 non terminal String task_owner_prop, task_prompt_prop;
 non terminal String prompt_expr;
-non terminal FlowNode flow_sequence, flow_element, flow_block, flow_sequence_opt;
+non terminal FlowNode flow_sequence, flow_element, flow_block;
 non terminal IfElseNode if_stmt;
 non terminal String condition;
 
@@ -44,13 +44,11 @@ decl ::= agent_decl
        ;
 
 /* Agentes */
-agent_decl ::= AGENTE ID:name LLAVE_I agent_props_opt LLAVE_D
+agent_decl ::= AGENTE ID:name LLAVE_I agent_props LLAVE_D
+             {: SemanticValidator.registerAgent(name, "rol_default"); :}
+             | AGENTE ID:name LLAVE_I LLAVE_D
              {: SemanticValidator.registerAgent(name, "rol_default"); :}
              ;
-
-agent_props_opt ::= agent_props
-                  | /* Lambda */
-                  ;
 
 agent_props ::= agent_props agent_prop
               | agent_prop
@@ -79,13 +77,11 @@ prompt_expr ::= CADENA:cad MAS ID:id
               ;
 
 /* Flujos */
-flow_decl ::= FLUJO ID:name LLAVE_I flow_sequence_opt:root LLAVE_D
+flow_decl ::= FLUJO ID:name LLAVE_I flow_sequence:root LLAVE_D
             {: SemanticValidator.registerFlow(name, new Flow(name, root)); :}
+            | FLUJO ID:name LLAVE_I LLAVE_D
+            {: SemanticValidator.registerFlow(name, new Flow(name, null)); :}
             ;
-
-flow_sequence_opt ::= flow_sequence:seq {: RESULT = seq; :}
-                    | /* Lambda */ {: RESULT = null; :}
-                    ;
 
 flow_sequence ::= flow_sequence:seq FLECHA flow_element:elem
                 {: 
@@ -123,8 +119,10 @@ if_stmt ::= SI PAR_I condition:cond PAR_D flow_block:b1 SINO flow_block:b2
           :}
           ;
 
-flow_block ::= LLAVE_I flow_sequence_opt:sec LLAVE_D
+flow_block ::= LLAVE_I flow_sequence:sec LLAVE_D
              {: RESULT = sec; :}
+             | LLAVE_I LLAVE_D
+             {: RESULT = null; :}
              ;
 
 condition ::= ID:task PUNTO ID:prop

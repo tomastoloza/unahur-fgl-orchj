@@ -19,7 +19,7 @@ public class OllamaClient implements LLMClient {
     private final Gson gson;
 
     public OllamaClient(String model) {
-        this.model = model != null && !model.isEmpty() ? model : "llama3.2:1b";
+        this.model = model != null && !model.isEmpty() ? model : "qwen2.5:1.5b";
         this.gson = new Gson();
     }
 

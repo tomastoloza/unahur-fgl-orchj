@@ -59,4 +59,63 @@ public class ParserTest {
         }
         assertTrue("Should throw a semantic exception", failed);
     }
+
+    @Test
+    public void testSemanticErrorUndeclaredTaskInFlow() {
+        try {
+            parseFile("src/test/resources/prog5_err_sem_task_flow.txt");
+            fail("Expected SemanticException because TareaInexistente is not declared");
+        } catch (SemanticException e) {
+            assertTrue("Error message should mention task referenced in flow was not declared", 
+                e.getMessage().contains("referenced in flow was not declared"));
+        } catch (Exception e) {
+            fail("Expected SemanticException, but got " + e.getClass().getSimpleName());
+        }
+    }
+
+    @Test
+    public void testSemanticErrorUndeclaredConditionTask() {
+        try {
+            parseFile("src/test/resources/prog6_err_sem_cond_task.txt");
+            fail("Expected SemanticException because TareaInexistente in condition is not declared");
+        } catch (SemanticException e) {
+            assertTrue("Error message should mention task in condition was not declared", 
+                e.getMessage().contains("The task in condition 'TareaInexistente' was not declared"));
+        } catch (Exception e) {
+            fail("Expected SemanticException, but got " + e.getClass().getSimpleName());
+        }
+    }
+
+    @Test
+    public void testParserAgentWithProperties() {
+        try {
+            parseFile("src/test/resources/prog7_agent_props.txt");
+            assertTrue("Should parse agent with rol and modelo successfully", true);
+        } catch (Exception e) {
+            fail("Failed with exception: " + e.getMessage());
+        }
+    }
+
+    @Test
+    public void testParserEmptyFlowAndBlocks() {
+        try {
+            parseFile("src/test/resources/prog8_empty_blocks.txt");
+            assertTrue("Should parse empty flow and empty condition blocks successfully", true);
+        } catch (Exception e) {
+            fail("Failed with exception: " + e.getMessage());
+        }
+    }
+
+    @Test
+    public void testLexicalError() {
+        try {
+            parseFile("src/test/resources/prog9_err_lex.txt");
+            fail("Expected SemanticException due to lexical error '@'");
+        } catch (SemanticException e) {
+            assertTrue("Error message should mention Lexical error", 
+                e.getMessage().contains("Lexical error"));
+        } catch (Exception e) {
+            fail("Expected SemanticException, but got " + e.getClass().getSimpleName());
+        }
+    }
 }

@@ -1,16 +1,19 @@
 package unahur.orchj.server;
 
-import org.junit.Before;
-import org.junit.Test;
-import unahur.orchj.ast.*;
-import unahur.orchj.server.llm.MockOllamaClient;
+import static org.junit.Assert.assertTrue;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import org.junit.Before;
+import org.junit.Test;
+import unahur.orchj.ast.Flow;
+import unahur.orchj.ast.FlowNode;
+import unahur.orchj.ast.IfElseNode;
+import unahur.orchj.ast.Task;
+import unahur.orchj.ast.TaskNode;
+import unahur.orchj.server.llm.MockOllamaClient;
 
 public class ExecutionEngineTest {
 
