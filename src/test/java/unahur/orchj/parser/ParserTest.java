@@ -118,4 +118,14 @@ public class ParserTest {
             fail("Expected SemanticException, but got " + e.getClass().getSimpleName());
         }
     }
+
+    @Test
+    public void testAllFeaturesOk() {
+        try {
+            parseFile("src/test/resources/prog10_all_features_ok.txt");
+            assertTrue("Should parse all features together successfully", true);
+        } catch (Exception e) {
+            fail("Failed with exception: " + e.getMessage());
+        }
+    }
 }

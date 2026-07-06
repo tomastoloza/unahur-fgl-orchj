@@ -1,0 +1,41 @@
+agente Experto {
+    rol: "Consultor Principal"
+}
+
+agente Asistente {
+    rol: "Asistente QA"
+}
+
+tarea EscribirCodigo {
+    responsable: Asistente
+    prompt: "Escribe una funcion en Python para calcular el promedio de una lista de numeros"
+}
+
+tarea AnalizarCodigo {
+    responsable: Experto
+    prompt: "Analiza si la siguiente funcion maneja adecuadamente una lista vacia para evitar division por cero: " + EscribirCodigo
+}
+
+tarea EscribirReporte {
+    responsable: Asistente
+    prompt: "Genera el reporte de revision para " + AnalizarCodigo
+}
+
+tarea EnviarAlerta {
+    responsable: Asistente
+    prompt: "Alerta de posible division por cero detectada"
+}
+
+tarea ArchivarSinCambios {
+    responsable: Experto
+    prompt: "El codigo es seguro y maneja casos de borde"
+}
+
+flujo Auditoria {
+    EscribirCodigo -> AnalizarCodigo -> EscribirReporte
+    si (AnalizarCodigo.tiene_division_cero) {
+        EnviarAlerta
+    } sino {
+        ArchivarSinCambios
+    }
+}
