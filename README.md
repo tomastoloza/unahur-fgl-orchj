@@ -24,39 +24,6 @@ Se utilizaron Expresiones Regulares (ER) en JFlex (`orchj.jflex`) para especific
 El lenguaje fue modelado utilizando una Gramática Independiente del Contexto (GIC) definida en CUP (`orchj.cup`). Las reglas BNF capturaron la estructura de bloques anidados y la recursividad. El motor de CUP opera como un Analizador Sintáctico Ascendente (ASA o LR).
 ¿Por qué un ASA y no un ASD? Desde lo práctico, el uso de CUP (un generador LALR) induce directamente a utilizar esta estrategia. Desde lo teórico, los analizadores ascendentes poseen un mayor poder de expresión que los descendentes (LL) y soportan recursividad por izquierda de forma nativa, además de detectar errores más temprano (Fail-fast).
 
-GIC en Notación BNF:
-```bnf
-<program> ::= <declarations>
-<declarations> ::= <declarations> <decl> | <decl>
-<decl> ::= <agent_decl> | <task_decl> | <flow_decl>
-
-/* Declaración de Agentes */
-<agent_decl> ::= "agente" ID "{" <agent_props> "}"
-               | "agente" ID "{" "}"
-<agent_props> ::= <agent_props> <agent_prop> | <agent_prop>
-<agent_prop> ::= "rol" ":" CADENA | "modelo" ":" CADENA
-
-/* Declaración de Tareas */
-<task_decl> ::= "tarea" ID "{" <task_owner_prop> <task_prompt_prop> "}"
-              | "tarea" ID "{" <task_prompt_prop> <task_owner_prop> "}"
-<task_owner_prop> ::= "responsable" ":" ID
-<task_prompt_prop> ::= "prompt" ":" <prompt_expr>
-<prompt_expr> ::= CADENA "+" ID | CADENA | ID
-
-/* Declaración de Flujos (Orquestación) */
-<flow_decl> ::= "flujo" ID "{" <flow_sequence> "}"
-              | "flujo" ID "{" "}"
-<flow_sequence> ::= <flow_sequence> "->" <flow_element>
-                  | <flow_sequence> <flow_element>
-                  | <flow_element>
-<flow_element> ::= ID | <if_stmt>
-<if_stmt> ::= "si" "(" <condition> ")" <flow_block> "sino" <flow_block>
-            | "si" "(" <condition> ")" <flow_block>
-<flow_block> ::= "{" <flow_sequence> "}"
-               | "{" "}"
-<condition> ::= ID "." ID | ID
-```
-
 ## 4. Implementar las acciones semánticas
 
 A través de Acciones Semánticas incrustadas en el archivo de CUP, fuimos capaces de instanciar nuestro propio Árbol de Sintaxis Abstracta (AST) en Java. Emulamos el comportamiento de una Tabla de Símbolos dentro del SemanticValidator, lo que nos permitió validar la semántica y existencia de declaraciones antes de su ejecución.
@@ -72,12 +39,10 @@ La automatización de pruebas se logró utilizando el framework JUnit. Se crearo
 
 ## 6. Elaborar conclusiones
 
-La implementación del lenguaje OrchJ empleando las herramientas JFlex y CUP ha demostrado ser un enfoque robusto para la construcción de lenguajes de dominio específico (DSL). 
-
-Al separar el análisis en fases (léxico, sintáctico y semántico), logramos:
-- Claridad léxica: JFlex nos permitió definir de forma concisa los tokens.
-- Validación estructural: La gramática definida en CUP garantiza que los bloques de código y las dependencias entre tareas sigan el formato esperado, resolviendo conflictos de shift/reduce con recursividad por izquierda.
-- Control semántico mediante AST: Construimos un AST que evaluamos en una pasada final, garantizando la integridad del lenguaje.
+La implementación del lenguaje OrchJ sirvió principalmente como un ejercicio académico y práctico para comprender a fondo los fundamentos teóricos y prácticos de la construcción de compiladores e intérpretes:
+- Entendimiento de Scanner y Parser: Se profundizó en cómo un analizador léxico (scanner con JFlex) descompone el flujo de caracteres en tokens y cómo un analizador sintáctico (parser con CUP) valida la estructura gramatical mediante un algoritmo ascendente LALR, asimilando de forma práctica los conceptos de gramáticas y autómatas de la materia.
+- Definición del Lenguaje y Cumplimiento de Requisitos: El diseño y la especificación del DSL OrchJ se estructuraron de manera tal que cumplen cabalmente con los requisitos académicos del trabajo práctico de la materia, logrando consolidar el flujo completo de traducción (fases de análisis léxico, sintáctico y semántico).
+- Acciones Semánticas y Objetivo del Lenguaje: El objetivo fundamental de OrchJ se consolida a través de sus acciones semánticas. En lugar de limitarse al análisis pasivo del código, el parser aprovecha estas acciones para construir un AST e implementar una Tabla de Símbolos.
 
 ---
 
